@@ -1,0 +1,32 @@
+# Override for LIVE ARP CAPTURE on a Linux host:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.capture.yml up --build
+#
+# Packet capture needs to see the host's real network interface, so the backend uses the host network and
+# gets ONLY the two capabilities Pcap4J needs (everything else is dropped). It runs as root inside the container
+# because Linux does not give a non-root process ambient capabilities from `cap_add`; the capability set above is
+# what limits it. This does not bypass OS security: you are explicitly granting capture rights. Monitor only
+# networks you own or are authorized to monitor, and authorize the interface (MONITORING_INTERFACE or the API).
+services:
+  mysql:
+    ports:
+      - "127.0.0.1:3306:3306"   # the host-network backend reaches MySQL on localhost
+
+  backend:
+    network_mode: host
+    user: "0:0"
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_RAW
+      - NET_ADMIN
+    ports: !reset []
+    environment:
+      DB_URL: jdbc:mysql://127.0.0.1:3306/arpshield?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true
+
+  frontend:
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      BACKEND_HOST: host.docker.internal
+      BACKEND_PORT: "8080"

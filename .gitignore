@@ -1,0 +1,14 @@
+.env
+node_modules/
+dist/
+target/
+.verify/
+*.log
+.idea/
+.vscode/
+.DS_Store
+.env 
+frontend/node_modules/ 
+frontend/dist/ 
+backend/target/ 
+*.log

@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: backend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21', cache: maven }
+      # ubuntu-latest has Docker, so the Testcontainers integration tests run (MySQL 8).
+      - run: mvn -B verify
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: frontend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      # Commit a package-lock.json and switch to `npm ci` for reproducible installs.
+      - run: npm install --no-audit --no-fund
+      - run: npm run lint
+      - run: npm test
+      - run: npm run verify:utils
+      - run: npm run build
+
+  docs-and-sql:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Database copies match the Flyway source of truth
+        run: ./scripts/check-sql-sync.sh
+      - name: API reference is up to date with the controllers
+        run: |
+          python3 scripts/generate-api-docs.py
+          git diff --exit-code docs/api/endpoints.md
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the images
+        env:
+          DB_PASSWORD: ci-only-password
+          JWT_SECRET: ci-only-secret-that-is-at-least-32-characters-long
+        run: docker compose build

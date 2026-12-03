@@ -1,0 +1,10 @@
+package com.arpshield.entity;
+
+public enum AlertType {
+    IP_MAC_MAPPING_CHANGED,
+    GATEWAY_MAC_CHANGED,
+    DUPLICATE_IP_DETECTED,
+    UNKNOWN_DEVICE_DETECTED,
+    ARP_FREQUENCY_ANOMALY,
+    RAPID_MAPPING_CHANGE
+}

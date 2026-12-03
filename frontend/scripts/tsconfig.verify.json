@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "target": "es2022",
+    "module": "commonjs",
+    "strict": true,
+    "skipLibCheck": true,
+    "types": [],
+    "outDir": "../.verify",
+    "rootDir": "../src"
+  },
+  "files": [
+    "../src/types/index.ts",
+    "../src/utils/alertMeta.ts",
+    "../src/utils/securityScore.ts",
+    "../src/utils/analyticsCompute.ts",
+    "../src/utils/topologyBuild.ts",
+    "../src/utils/topologyLayout.ts"
+  ]
+}
